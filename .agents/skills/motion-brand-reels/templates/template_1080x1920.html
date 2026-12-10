@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Bitcoin 40K: Jual, Hold, atau Beli? — 1080x1920</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,800;1,600;1,800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    /* =====================================================================
+       TOKEN BRAND (Sesuai PROMPT B, kanvas 1080x1920)
+       ===================================================================== */
+    :root {
+      --font-brand: 'Montserrat', system-ui, sans-serif;
+      --heading-color: #ffffff;
+      --body-color: #fefeea;
+      --accent: #f7da89;
+      --accent-glow: rgba(247, 218, 137, 0.52);
+      --accent-soft: rgba(247, 218, 137, 0.24);
+      --accent-faint: rgba(247, 218, 137, 0.12);
+      --bg-primary: #0a0a0a;
+      --bg-accented: #121009;
+      --thorn-color: rgba(247, 218, 137, 0.85);
+      --grid-line: rgba(254, 254, 234, 0.06);
+      --warning-bg: #7f1d1d;
+      --warning-text: #fefeea;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1080px;
+      height: 1920px;
+      background-color: var(--bg-primary);
+      color: var(--body-color);
+      font-family: var(--font-brand);
+      overflow: hidden;
+    }
+
+    #wcag-banner {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background-color: var(--bg-primary);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      will-change: transform, opacity;
+    }
+
+    .scene--neutral {
+      background-color: var(--bg-primary);
+    }
+
+    .scene--accented {
+      background-color: var(--bg-accented);
+    }
+
+    /* Wrapper kamera di dalam tiap scene untuk continuous micro-zoom/drift */
+    .scene-cam {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* Ambient radar / orbit ring di belakang objek utama */
+    .ambient-ring {
+      position: absolute;
+      left: 50%;
+      bottom: 130px;
+      width: 680px;
+      height: 680px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 2px dashed var(--accent-soft);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .ambient-ring--inner {
+      width: 520px;
+      height: 520px;
+      bottom: 210px;
+      border-style: solid;
+      border-color: var(--accent-faint);
+    }
+
+    /* Barcode / telemetry bar halus di bawah Scene 2 (nodding ke referensi) */
+    .telemetry-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 64px;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 36px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0.48;
+    }
+
+    .telemetry-bar span {
+      display: block;
+      height: 100%;
+      background-color: var(--body-color);
+      border-radius: 2px;
+    }
+
+    /* Glow latar + partikel lembut untuk scene gelap beraksen */
+    .layer-bg-glow {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .glow-blob {
+      position: absolute;
+      width: 880px;
+      height: 880px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, var(--accent-soft) 40%, transparent 72%);
+      filter: blur(80px);
+    }
+
+    .glow-blob--tl {
+      top: -320px;
+      left: -280px;
+    }
+
+    .glow-blob--br {
+      bottom: -320px;
+      right: -280px;
+    }
+
+    .ember-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent);
+      opacity: 0.55;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Corner thorns */
+    .corner-thorn {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      z-index: 2;
+      pointer-events: none;
+      color: var(--thorn-color);
+    }
+
+    .corner-thorn--tr {
+      top: -96px;
+      right: -96px;
+    }
+
+    .corner-thorn--bl {
+      bottom: -96px;
+      left: -96px;
+    }
+
+    /* Objek utama (z-index < teks) */
+    .hero-object-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 70px;
+      transform: translateX(-50%);
+      width: 780px;
+      height: 780px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .hero-object-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .hero-object-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Floating depth icons untuk Scene 6 */
+    .float-icon {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .float-icon--mid1 {
+      width: 145px;
+      height: 145px;
+      left: 105px;
+      bottom: 640px;
+    }
+
+    .float-icon--mid2 {
+      width: 125px;
+      height: 125px;
+      right: 110px;
+      bottom: 540px;
+    }
+
+    .float-icon--fg1 {
+      width: 270px;
+      height: 270px;
+      left: -45px;
+      bottom: 85px;
+      z-index: 5;
+      filter: blur(10px);
+      opacity: 0.85;
+    }
+
+    .float-icon--fg2 {
+      width: 240px;
+      height: 240px;
+      right: -35px;
+      bottom: 125px;
+      z-index: 5;
+      filter: blur(8px);
+      opacity: 0.85;
+    }
+
+    /* Layer teks utama (z-index > objek) */
+    .text-block {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      padding: 250px 130px 0;
+      text-align: left;
+    }
+
+    .eyebrow {
+      font-weight: 600;
+      font-size: 42px;
+      line-height: 1.25;
+      color: var(--body-color);
+      margin-bottom: 26px;
+      min-height: 54px;
+      letter-spacing: -0.01em;
+    }
+
+    .eyebrow--italic {
+      font-style: italic;
+    }
+
+    .type-char {
+      display: inline-block;
+    }
+
+    .heading-collage {
+      font-weight: 800;
+      font-size: 168px;
+      line-height: 0.88;
+      letter-spacing: -0.03em;
+      color: var(--heading-color);
+      will-change: transform;
+    }
+
+    .heading-line {
+      display: block;
+      text-shadow: 0 14px 48px rgba(0, 0, 0, 0.72);
+    }
+
+    .line-indent-sm {
+      padding-left: 56px;
+    }
+
+    .line-indent-md {
+      padding-left: 110px;
+    }
+
+    .line-scale-lg {
+      font-size: 196px;
+    }
+
+    .line-scale-md {
+      font-size: 146px;
+    }
+
+    .line-scale-sm {
+      font-size: 124px;
+    }
+
+    .body-note {
+      position: absolute;
+      left: 130px;
+      bottom: 210px;
+      z-index: 4;
+      max-width: 400px;
+      font-weight: 600;
+      font-size: 34px;
+      line-height: 1.3;
+      color: var(--body-color);
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Scene 3 & 5: Punchline gelap */
+    .punchline-wrap {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      padding: 0 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .punch-line-1 {
+      font-weight: 600;
+      font-size: 56px;
+      line-height: 1.2;
+      color: var(--body-color);
+      text-shadow:
+        0 0 20px rgba(254, 254, 234, 0.45),
+        0 0 48px var(--accent-glow);
+    }
+
+    .punch-line-2 {
+      font-weight: 800;
+      font-size: 102px;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      color: var(--heading-color);
+      text-shadow:
+        0 0 26px var(--accent-glow),
+        0 0 64px var(--accent);
+    }
+
+    /* Radial circle wipe overlay (Scene 4 -> 5) */
+    #circle-wipe {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2400px;
+      height: 2400px;
+      border-radius: 50%;
+      background-color: var(--bg-accented);
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Scene 7: End card */
+    .endcard-wrap {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      padding: 0 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 52px;
+    }
+
+    .avatar-stage {
+      position: relative;
+      width: 344px;
+      height: 344px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-ring-spin {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--accent), var(--body-color), var(--accent), var(--accent-soft), var(--accent));
+      box-shadow: 0 0 72px var(--accent-soft);
+      will-change: transform;
+    }
+
+    .avatar-inner {
+      position: relative;
+      z-index: 2;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 6px solid var(--bg-primary);
+      background-color: var(--bg-primary);
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .endcard-caption {
+      font-weight: 600;
+      font-size: 46px;
+      line-height: 1.3;
+      color: var(--body-color);
+      max-width: 780px;
+    }
+  </style>
+</head>
+<body>
+  <div id="wcag-banner" role="alert"></div>
+
+  <main id="stage">
+    <!-- SCENE 1: Bitcoin 40K -->
+    <section class="scene scene--neutral" id="scene-1">
+      <div class="scene-cam" id="s1-cam">
+        <div class="ambient-ring" id="s1-ring1"></div>
+        <div class="ambient-ring ambient-ring--inner" id="s1-ring2"></div>
+        <div class="hero-object-wrap" id="s1-object">
+          <div class="hero-object-inner" id="s1-object-float">
+            <img src="assets/s1_btc.svg" alt="Bitcoin 40K" />
+          </div>
+        </div>
+        <div class="text-block">
+          <p class="eyebrow" id="s1-eyebrow"></p>
+          <h1 class="heading-collage" id="s1-heading">
+            <span class="heading-line line-scale-md">jual</span>
+            <span class="heading-line line-scale-lg line-indent-md">tahan</span>
+            <span class="heading-line line-scale-sm">atau beli?</span>
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: Filter 3 Kotak -->
+    <section class="scene scene--neutral" id="scene-2">
+      <div class="scene-cam" id="s2-cam">
+        <svg class="corner-thorn corner-thorn--tr" viewBox="0 0 100 100"><path fill="currentColor" d="M50 0 C54 36, 64 46, 100 50 C64 54, 54 64, 50 100 C46 64, 36 54, 0 50 C36 46, 46 36, 50 0 Z" /></svg>
+        <svg class="corner-thorn corner-thorn--bl" viewBox="0 0 100 100"><path fill="currentColor" d="M50 0 C54 36, 64 46, 100 50 C64 54, 54 64, 50 100 C46 64, 36 54, 0 50 C36 46, 46 36, 50 0 Z" /></svg>
+        <div class="hero-object-wrap" id="s2-object">
+          <div class="hero-object-inner" id="s2-object-float">
+            <img src="assets/s2_boxes.svg" alt="Filter Tiga Kotak" />
+          </div>
+        </div>
+        <div class="telemetry-bar" id="s2-barcode" aria-hidden="true">
+          <span style="width:6px"></span><span style="width:14px"></span><span style="width:4px"></span>
+          <span style="width:10px"></span><span style="width:18px"></span><span style="width:5px"></span>
+          <span style="width:8px"></span><span style="width:16px"></span><span style="width:6px"></span>
+          <span style="width:12px"></span><span style="width:4px"></span><span style="width:14px"></span>
+          <span style="width:8px"></span><span style="width:6px"></span><span style="width:16px"></span>
+        </div>
+        <div class="text-block">
+          <p class="eyebrow" id="s2-eyebrow"></p>
+          <h2 class="heading-collage" id="s2-heading">
+            <span class="heading-line line-scale-md">gagal</span>
+            <span class="heading-line line-scale-md line-indent-sm">pisahkan</span>
+            <span class="heading-line line-scale-lg">fakta</span>
+          </h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: Punchline gelap 1 -->
+    <section class="scene scene--accented" id="scene-3">
+      <div class="scene-cam" id="s3-cam">
+        <div class="layer-bg-glow">
+          <div class="glow-blob glow-blob--tl" id="s3-glow-tl"></div>
+          <div class="glow-blob glow-blob--br" id="s3-glow-br"></div>
+        </div>
+        <div class="ember-dot" id="s3-e1" style="left:18%; top:32%"></div>
+        <div class="ember-dot" id="s3-e2" style="left:78%; top:26%"></div>
+        <div class="ember-dot" id="s3-e3" style="left:26%; top:72%"></div>
+        <div class="ember-dot" id="s3-e4" style="left:72%; top:68%"></div>
+        <div class="punchline-wrap" id="s3-wrap">
+          <p class="punch-line-1" id="s3-line1"></p>
+          <p class="punch-line-2" id="s3-line2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: Cek fakta & risikonya -->
+    <section class="scene scene--neutral" id="scene-4">
+      <div class="scene-cam" id="s4-cam">
+        <svg class="corner-thorn corner-thorn--tr" viewBox="0 0 100 100"><path fill="currentColor" d="M50 0 C54 36, 64 46, 100 50 C64 54, 54 64, 50 100 C46 64, 36 54, 0 50 C36 46, 46 36, 50 0 Z" /></svg>
+        <svg class="corner-thorn corner-thorn--bl" viewBox="0 0 100 100"><path fill="currentColor" d="M50 0 C54 36, 64 46, 100 50 C64 54, 54 64, 50 100 C46 64, 36 54, 0 50 C36 46, 46 36, 50 0 Z" /></svg>
+        <div class="hero-object-wrap" id="s4-object">
+          <div class="hero-object-inner" id="s4-object-float">
+            <img src="assets/s4_magnifier.svg" alt="Cek Fakta Primer" />
+          </div>
+        </div>
+        <div class="text-block">
+          <p class="eyebrow" id="s4-eyebrow"></p>
+          <h2 class="heading-collage" id="s4-heading">
+            <span class="heading-line line-scale-md">cek fakta</span>
+            <span class="heading-line line-scale-md line-indent-md">pahami</span>
+            <span class="heading-line line-scale-sm">risikonya</span>
+          </h2>
+        </div>
+        <p class="body-note" id="s4-body"></p>
+      </div>
+    </section>
+
+    <div id="circle-wipe"></div>
+
+    <!-- SCENE 5: Punchline gelap 2 -->
+    <section class="scene scene--accented" id="scene-5">
+      <div class="scene-cam" id="s5-cam">
+        <div class="layer-bg-glow">
+          <div class="glow-blob glow-blob--tl" id="s5-glow-tl"></div>
+          <div class="glow-blob glow-blob--br" id="s5-glow-br"></div>
+        </div>
+        <div class="ember-dot" id="s5-e1" style="left:22%; top:28%"></div>
+        <div class="ember-dot" id="s5-e2" style="left:80%; top:38%"></div>
+        <div class="ember-dot" id="s5-e3" style="left:16%; top:66%"></div>
+        <div class="ember-dot" id="s5-e4" style="left:75%; top:74%"></div>
+        <div class="punchline-wrap" id="s5-wrap">
+          <p class="punch-line-1" id="s5-line1"></p>
+          <p class="punch-line-2" id="s5-line2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: Uang dingin & brankas + floating depth -->
+    <section class="scene scene--neutral" id="scene-6">
+      <div class="scene-cam" id="s6-cam">
+        <svg class="corner-thorn corner-thorn--tr" viewBox="0 0 100 100"><path fill="currentColor" d="M50 0 C54 36, 64 46, 100 50 C64 54, 54 64, 50 100 C46 64, 36 54, 0 50 C36 46, 46 36, 50 0 Z" /></svg>
+        <img class="float-icon float-icon--mid1" src="assets/s1_btc.svg" alt="" />
+        <img class="float-icon float-icon--mid2" src="assets/s1_btc.svg" alt="" />
+        <div class="hero-object-wrap" id="s6-object">
+          <div class="hero-object-inner" id="s6-object-float">
+            <img src="assets/s6_vault.svg" alt="Uang Dingin" />
+          </div>
+        </div>
+        <img class="float-icon float-icon--fg1" src="assets/s1_btc.svg" alt="" />
+        <img class="float-icon float-icon--fg2" src="assets/s1_btc.svg" alt="" />
+        <div class="text-block">
+          <p class="eyebrow" id="s6-eyebrow"></p>
+          <h2 class="heading-collage" id="s6-heading">
+            <span class="heading-line line-scale-lg">tidur</span>
+            <span class="heading-line line-scale-md line-indent-md">tetap</span>
+            <span class="heading-line line-scale-md">nyenyak</span>
+          </h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 7: End Card -->
+    <section class="scene scene--neutral" id="scene-7">
+      <div class="scene-cam" id="s7-cam">
+        <div class="endcard-wrap">
+          <div class="avatar-stage" id="s7-avatar">
+            <div class="avatar-ring-spin" id="s7-ring"></div>
+            <div class="avatar-inner">
+              <img src="assets/s7_avatar.svg" alt="Avatar" />
+            </div>
+          </div>
+          <p class="endcard-caption" id="s7-caption"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG = {
+      SUBHEAD_ITALIC: true,
+      TYPE_INTERVAL: 0.028,
+      CHAR_SETTLE_DUR: 0.1,
+      HEADING_BLUR_DUR: 0.38,
+      HERO_RISE_DUR: 0.8,
+      TRANSITION_DUR: 0.35,
+      TIMING: {
+        scene1: { start: 0.0, end: 4.352 },
+        scene2: { start: 4.604, end: 9.124 },
+        scene3: { start: 9.376, end: 13.032 },
+        scene4: { start: 13.284, end: 19.796 },
+        scene5: { start: 20.046, end: 23.534 },
+        scene6: { start: 23.584, end: 28.152 },
+        scene7: { start: 28.182, end: 32.69 },
+      },
+      SCRIPT: {
+        scene1: { eyebrow: "Bitcoin turun ke 40 ribu dolar" },
+        scene2: { eyebrow: "kebanyakan orang panik karena" },
+        scene3: { line1: "dan spekulasi", line2: "bukan strategi" },
+        scene4: {
+          eyebrow: "pakai filter tiga kotak",
+          body: "jangan telan mentah rumor media sosial",
+        },
+        scene5: { line1: "lalu cek dana", line2: "dan porsimu" },
+        scene6: { eyebrow: "pakai uang dingin tanpa utang" },
+        scene7: { caption: "Ikuti untuk strategi finansial terukur" },
+      },
+    };
+
+    function cubicBezier(p1x, p1y, p2x, p2y) {
+      const sx = (t) => 3 * (1 - t) * (1 - t) * t * p1x + 3 * (1 - t) * t * t * p2x + t * t * t;
+      const sy = (t) => 3 * (1 - t) * (1 - t) * t * p1y + 3 * (1 - t) * t * t * p2y + t * t * t;
+      return (x) => {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        let lo = 0, hi = 1, mid = 0.5;
+        for (let i = 0; i < 16; i++) {
+          mid = (lo + hi) * 0.5;
+          if (sx(mid) < x) lo = mid;
+          else hi = mid;
+        }
+        return sy(mid);
+      };
+    }
+
+    const HERO_EASE = cubicBezier(0.16, 1, 0.3, 1);
+
+    function parseCssHex(c) {
+      const h = c.trim().replace("#", "");
+      if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+      const n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function relLum([r, g, b]) {
+      const f = (v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    }
+
+    function contrastRatio(a, b) {
+      const ra = parseCssHex(a);
+      const rb = parseCssHex(b);
+      if (!ra || !rb) return 21;
+      const la = relLum(ra);
+      const lb = relLum(rb);
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    function verifySceneContrasts() {
+      const st = getComputedStyle(document.documentElement);
+      const h = st.getPropertyValue("--heading-color");
+      const b = st.getPropertyValue("--body-color");
+      const bg1 = st.getPropertyValue("--bg-primary");
+      const bg2 = st.getPropertyValue("--bg-accented");
+      const bad = [
+        [h, bg1, 3.0],
+        [b, bg1, 4.5],
+        [h, bg2, 3.0],
+        [b, bg2, 4.5],
+      ].filter(([fg, bg, min]) => contrastRatio(fg, bg) < min);
+      if (bad.length) {
+        console.warn("[WCAG Contrast Warning]", bad);
+        const el = document.getElementById("wcag-banner");
+        el.textContent = "Peringatan kontras WCAG ditemukan.";
+        el.style.display = "block";
+      }
+    }
+
+    function mountChars(el, text) {
+      el.innerHTML = "";
+      const out = [];
+      const words = text.split(" ");
+      words.forEach((word, wIdx) => {
+        const wordSpan = document.createElement("span");
+        wordSpan.style.display = "inline-block";
+        wordSpan.style.whiteSpace = "nowrap";
+        for (const ch of word) {
+          const s = document.createElement("span");
+          s.className = "type-char";
+          s.textContent = ch;
+          wordSpan.appendChild(s);
+          out.push(s);
+        }
+        el.appendChild(wordSpan);
+        if (wIdx < words.length - 1) {
+          const space = document.createElement("span");
+          space.className = "type-char";
+          space.textContent = "\u00A0";
+          el.appendChild(space);
+          out.push(space);
+        }
+      });
+      return out;
+    }
+
+    /* Helper gelombang gerak kontinu bolak-balik selama durasi scene */
+    function addContinuousWave(master, target, startT, endT, propFrom, propTo, cycleDur = 1.6) {
+      let t = startT;
+      let toggle = true;
+      gsap.set(target, propFrom);
+      while (t < endT) {
+        const seg = Math.min(cycleDur, endT - t + 0.2);
+        master.to(target, { ...(toggle ? propTo : propFrom), duration: seg, ease: "sine.inOut" }, t);
+        t += seg;
+        toggle = !toggle;
+      }
+    }
+
+    function buildTimeline() {
+      const T = CONFIG.TIMING;
+      const master = gsap.timeline({ paused: true });
+
+      const s1Chars = mountChars(document.getElementById("s1-eyebrow"), CONFIG.SCRIPT.scene1.eyebrow);
+      const s2Chars = mountChars(document.getElementById("s2-eyebrow"), CONFIG.SCRIPT.scene2.eyebrow);
+      const s4Chars = mountChars(document.getElementById("s4-eyebrow"), CONFIG.SCRIPT.scene4.eyebrow);
+      const s4BodyChars = mountChars(document.getElementById("s4-body"), CONFIG.SCRIPT.scene4.body);
+      const s6Chars = mountChars(document.getElementById("s6-eyebrow"), CONFIG.SCRIPT.scene6.eyebrow);
+      const s7Chars = mountChars(document.getElementById("s7-caption"), CONFIG.SCRIPT.scene7.caption);
+
+      const s3L1 = mountChars(document.getElementById("s3-line1"), CONFIG.SCRIPT.scene3.line1);
+      const s3L2 = mountChars(document.getElementById("s3-line2"), CONFIG.SCRIPT.scene3.line2);
+      const s5L1 = mountChars(document.getElementById("s5-line1"), CONFIG.SCRIPT.scene5.line1);
+      const s5L2 = mountChars(document.getElementById("s5-line2"), CONFIG.SCRIPT.scene5.line2);
+
+      if (CONFIG.SUBHEAD_ITALIC) {
+        document.querySelectorAll(".eyebrow").forEach((e) => e.classList.add("eyebrow--italic"));
+      }
+
+      // Reset awal
+      gsap.set("#scene-1", { xPercent: 0, autoAlpha: 1 });
+      gsap.set(["#scene-2", "#scene-3", "#scene-4"], { xPercent: 100, autoAlpha: 1 });
+      gsap.set(["#scene-5", "#scene-6", "#scene-7"], { xPercent: 0, autoAlpha: 0 });
+      gsap.set("#circle-wipe", { scale: 0, autoAlpha: 1 });
+
+      gsap.set([s1Chars, s2Chars, s4Chars, s4BodyChars, s6Chars, s7Chars, s3L1, s3L2, s5L1, s5L2], {
+        opacity: 0,
+        scale: 0.6,
+        y: "-0.35em",
+      });
+      gsap.set(".heading-line", { opacity: 0, filter: "blur(20px)", y: 26, scale: 0.96 });
+      gsap.set(["#s1-object", "#s2-object", "#s4-object", "#s6-object"], {
+        y: 780,
+        scale: 0.45,
+        opacity: 0,
+      });
+      gsap.set(".corner-thorn--tr", { scale: 0.2, x: 100, y: -100, opacity: 0 });
+      gsap.set(".corner-thorn--bl", { scale: 0.2, x: -100, y: 100, opacity: 0 });
+      gsap.set("#scene-6 .float-icon", { y: 440, scale: 0.3, opacity: 0 });
+      gsap.set("#s7-avatar", { scale: 0.82, opacity: 0 });
+
+      /* Helper scene standar dengan:
+         1. Continuous micro camera push/pull
+         2. Continuous hero float + tilt
+         3. Per-baris heading timing tepat mengikuti kata VO (lineTimes)
+         4. Continuous drift blok heading & corner thorns */
+      function addKineticScene(sceneSel, camSel, chars, objSel, floatSel, lineTimes, startT, endT, camScaleFrom, camScaleTo) {
+        const dur = endT - startT + 0.35;
+
+        // 1. Kamera terus bergerak halus
+        gsap.set(camSel, { scale: camScaleFrom });
+        master.to(camSel, { scale: camScaleTo, duration: dur, ease: "sine.inOut" }, startT);
+
+        // 2. Eyebrow ketik cepat
+        master.to(chars, {
+          opacity: 1, scale: 1, y: 0,
+          duration: CONFIG.CHAR_SETTLE_DUR,
+          stagger: CONFIG.TYPE_INTERVAL,
+          ease: "power2.out",
+        }, startT + 0.06);
+
+        // 3. Objek naik lalu melayang kontinu sepanjang scene
+        master.to(objSel, {
+          y: 0, scale: 1, opacity: 1,
+          duration: CONFIG.HERO_RISE_DUR,
+          ease: HERO_EASE,
+        }, startT + 0.14);
+
+        addContinuousWave(
+          master,
+          floatSel,
+          startT + 0.75,
+          endT + 0.25,
+          { y: -12, rotation: -3.5, scale: 0.99 },
+          { y: 16, rotation: 3.5, scale: 1.035 },
+          1.45
+        );
+
+        // 4. Heading per baris muncul selaras frasa VO + drift halus kontinu
+        const lines = document.querySelectorAll(`${sceneSel} .heading-line`);
+        lineTimes.forEach((lt, idx) => {
+          if (!lines[idx]) return;
+          master.to(lines[idx], {
+            opacity: 1, filter: "blur(0px)", y: 0, scale: 1,
+            duration: CONFIG.HEADING_BLUR_DUR,
+            ease: "power3.out",
+          }, lt);
+        });
+
+        master.to(`${sceneSel} .heading-collage`, {
+          y: -16,
+          duration: dur,
+          ease: "sine.inOut",
+        }, startT);
+
+        // 5. Corner thorns masuk lalu bernapas & berputar sepanjang scene
+        master.to(`${sceneSel} .corner-thorn--tr`, {
+          scale: 1, x: 0, y: 0, opacity: 1, duration: 0.4, ease: "power3.out",
+        }, startT);
+        master.to(`${sceneSel} .corner-thorn--bl`, {
+          scale: 1, x: 0, y: 0, opacity: 1, duration: 0.4, ease: "power3.out",
+        }, startT + 0.05);
+
+        addContinuousWave(
+          master,
+          `${sceneSel} .corner-thorn--tr`,
+          startT + 0.4,
+          endT + 0.25,
+          { rotation: 0, x: 0, y: 0, scale: 1.0 },
+          { rotation: 22, x: -18, y: 20, scale: 1.09 },
+          1.7
+        );
+        addContinuousWave(
+          master,
+          `${sceneSel} .corner-thorn--bl`,
+          startT + 0.4,
+          endT + 0.25,
+          { rotation: 0, x: 0, y: 0, scale: 1.0 },
+          { rotation: -22, x: 18, y: -20, scale: 1.09 },
+          1.7
+        );
+      }
+
+      // === SCENE 1 (0.00 - 4.352s): "Bitcoin turun ke 40 ribu dolar" -> "jual / tahan / atau beli?" ===
+      // VO: 'harus' 2.15, 'jual' 2.43, 'tahan' 2.81
+      addKineticScene(
+        "#scene-1", "#s1-cam", s1Chars, "#s1-object", "#s1-object-float",
+        [2.20, 2.65, 3.12],
+        T.scene1.start, T.scene1.end, 1.0, 1.045
+      );
+      master.fromTo("#s1-ring1", { scale: 0.65, opacity: 0, rotation: 0 }, { scale: 1.08, opacity: 0.75, rotation: 95, duration: 4.5, ease: "none" }, T.scene1.start);
+      master.fromTo("#s1-ring2", { scale: 0.75, opacity: 0, rotation: 0 }, { scale: 1.02, opacity: 0.55, rotation: -65, duration: 4.5, ease: "none" }, T.scene1.start);
+
+      // TRANSISI 1 -> 2 (push_left)
+      master.to("#scene-1", { xPercent: -100, duration: CONFIG.TRANSITION_DUR, ease: "power2.inOut" }, T.scene1.end);
+      master.to("#scene-2", { xPercent: 0, duration: CONFIG.TRANSITION_DUR, ease: "power2.inOut" }, T.scene1.end);
+
+      // === SCENE 2 (4.604 - 9.124s): "kebanyakan orang panik karena" -> "gagal / pisahkan / fakta" ===
+      // VO: 'gagal' 6.04, 'membedakan' 6.33, 'fakta' 6.73
+      addKineticScene(
+        "#scene-2", "#s2-cam", s2Chars, "#s2-object", "#s2-object-float",
+        [5.96, 6.32, 6.72],
+        T.scene2.start, T.scene2.end, 1.04, 1.0
+      );
+      addContinuousWave(master, "#s2-barcode", T.scene2.start + 0.3, T.scene2.end, { x: -18, opacity: 0.35 }, { x: 18, opacity: 0.72 }, 1.2);
+      // Teks fade sebelum push-left seperti video referensi
+      master.to("#scene-2 .text-block", { opacity: 0, y: -12, duration: 0.22, ease: "power1.in" }, T.scene2.end - 0.15);
+
+      // TRANSISI 2 -> 3 (push_left)
+      master.to("#scene-2", { xPercent: -100, duration: CONFIG.TRANSITION_DUR, ease: "power2.inOut" }, T.scene2.end);
+      master.to("#scene-3", { xPercent: 0, duration: CONFIG.TRANSITION_DUR, ease: "power2.inOut" }, T.scene2.end);
+
+      // === SCENE 3 (9.376 - 13.032s): Punchline gelap 1 ===
+      // VO: 'Dan' 9.59, 'spekulasi' 9.84, 'strategi' 10.73
+      master.fromTo("#s3-cam", { scale: 0.96 }, { scale: 1.06, duration: T.scene3.end - T.scene3.start + 0.3, ease: "sine.out" }, T.scene3.start);
+      addContinuousWave(master, "#s3-glow-tl", T.scene3.start, T.scene3.end + 0.2, { x: -30, y: -20, scale: 0.92, opacity: 0.65 }, { x: 45, y: 35, scale: 1.15, opacity: 1.0 }, 1.5);
+      addContinuousWave(master, "#s3-glow-br", T.scene3.start, T.scene3.end + 0.2, { x: 30, y: 20, scale: 1.12, opacity: 0.95 }, { x: -45, y: -35, scale: 0.9, opacity: 0.65 }, 1.5);
+      master.to("#scene-3 .ember-dot", { y: "-=90", x: "+=25", opacity: 0.15, duration: 3.6, stagger: 0.2, ease: "sine.inOut" }, T.scene3.start);
+
+      master.to(s3L1, { opacity: 1, scale: 1, y: 0, duration: CONFIG.CHAR_SETTLE_DUR, stagger: CONFIG.TYPE_INTERVAL, ease: "power2.out" }, 9.52);
+      master.to(s3L2, { opacity: 1, scale: 1, y: 0, duration: CONFIG.CHAR_SETTLE_DUR, stagger: CONFIG.TYPE_INTERVAL, ease: "power2.out" }, 10.30);
+      master.to("#s3-line2", { opacity: 0, scale: 0.97, duration: 0.22, ease: "power1.in" }, T.scene3.end - 0.34);
+      master.to("#s3-line1", { opacity: 0, filter: "blur(14px)", duration: 0.28, ease: "power2.in" }, T.scene3.end - 0.24);
+
+      // TRANSISI 3 -> 4 (push_left)
+      master.to("#scene-3", { xPercent: -100, duration: CONFIG.TRANSITION_DUR, ease: "power2.inOut" }, T.scene3.end);
+      master.to("#scene-4", { xPercent: 0, duration: CONFIG.TRANSITION_DUR, ease: "power2.inOut" }, T.scene3.end);
+
+      // === SCENE 4 (13.284 - 19.796s): "pakai filter tiga kotak" -> "cek fakta / pahami / risikonya" + body ===
+      // VO: 'cek fakta primer' 15.12, 'pisahkan interpretasi' 16.32, 'buang spekulasi' 17.73
+      addKineticScene(
+        "#scene-4", "#s4-cam", s4Chars, "#s4-object", "#s4-object-float",
+        [15.05, 16.20, 17.15],
+        T.scene4.start, T.scene4.end, 1.0, 1.05
+      );
+      master.to(s4BodyChars, {
+        opacity: 1, scale: 1, y: 0,
+        duration: CONFIG.CHAR_SETTLE_DUR,
+        stagger: CONFIG.TYPE_INTERVAL * 0.85,
+        ease: "power2.out",
+      }, 17.65);
+
+      // TRANSISI 4 -> 5 (circle_wipe hitam dari tengah)
+      master.to("#circle-wipe", { scale: 1, duration: 0.25, ease: "power2.in" }, T.scene4.end);
+      master.set("#scene-5", { autoAlpha: 1 }, T.scene5.start);
+      master.set("#circle-wipe", { autoAlpha: 0 }, T.scene5.start + 0.02);
+
+      // === SCENE 5 (20.046 - 23.534s): Punchline gelap 2 ===
+      // VO: 'Lalu cek dana' 20.26, 'dan ukuran posisimu' 21.32
+      master.fromTo("#s5-cam", { scale: 0.96 }, { scale: 1.06, duration: T.scene5.end - T.scene5.start + 0.2, ease: "sine.out" }, T.scene5.start);
+      addContinuousWave(master, "#s5-glow-tl", T.scene5.start, T.scene5.end, { x: -25, y: -25, scale: 0.95, opacity: 0.7 }, { x: 40, y: 30, scale: 1.15, opacity: 1.0 }, 1.4);
+      addContinuousWave(master, "#s5-glow-br", T.scene5.start, T.scene5.end, { x: 25, y: 25, scale: 1.12, opacity: 0.95 }, { x: -40, y: -30, scale: 0.92, opacity: 0.7 }, 1.4);
+      master.to("#scene-5 .ember-dot", { y: "-=85", x: "-=22", opacity: 0.15, duration: 3.3, stagger: 0.18, ease: "sine.inOut" }, T.scene5.start);
+
+      master.to(s5L1, { opacity: 1, scale: 1, y: 0, duration: CONFIG.CHAR_SETTLE_DUR, stagger: CONFIG.TYPE_INTERVAL, ease: "power2.out" }, 20.20);
+      master.to(s5L2, { opacity: 1, scale: 1, y: 0, duration: CONFIG.CHAR_SETTLE_DUR, stagger: CONFIG.TYPE_INTERVAL, ease: "power2.out" }, 21.25);
+      master.to("#s5-line2", { opacity: 0, scale: 0.97, duration: 0.2, ease: "power1.in" }, T.scene5.end - 0.3);
+      master.to("#s5-line1", { opacity: 0, filter: "blur(14px)", duration: 0.24, ease: "power2.in" }, T.scene5.end - 0.22);
+
+      // TRANSISI 5 -> 6 (hard_cut)
+      master.set("#scene-5", { autoAlpha: 0 }, T.scene6.start);
+      master.set("#scene-6", { autoAlpha: 1 }, T.scene6.start);
+
+      // === SCENE 6 (23.584 - 28.152s): "pakai uang dingin tanpa utang" -> "tidur / tetap / nyenyak" ===
+      // VO: 'agar' 25.19, 'tetap' 25.60, 'tenang/merah' 26.09
+      addKineticScene(
+        "#scene-6", "#s6-cam", s6Chars, "#s6-object", "#s6-object-float",
+        [25.15, 25.58, 26.05],
+        T.scene6.start, T.scene6.end, 1.035, 1.0
+      );
+      master.to("#scene-6 .float-icon--mid1", { y: 0, scale: 1, opacity: 0.9, duration: 0.65, ease: "back.out(1.6)" }, T.scene6.start + 0.2);
+      master.to("#scene-6 .float-icon--mid2", { y: 0, scale: 1, opacity: 0.9, duration: 0.65, ease: "back.out(1.6)" }, T.scene6.start + 0.3);
+      master.to("#scene-6 .float-icon--fg1", { y: 0, scale: 1, opacity: 0.85, duration: 0.75, ease: HERO_EASE }, T.scene6.start + 0.25);
+      master.to("#scene-6 .float-icon--fg2", { y: 0, scale: 1, opacity: 0.85, duration: 0.75, ease: HERO_EASE }, T.scene6.start + 0.35);
+
+      addContinuousWave(master, "#scene-6 .float-icon--mid1", T.scene6.start + 0.85, T.scene6.end, { y: -22, rotation: -12 }, { y: 18, rotation: 10 }, 1.2);
+      addContinuousWave(master, "#scene-6 .float-icon--mid2", T.scene6.start + 0.95, T.scene6.end, { y: 18, rotation: 10 }, { y: -24, rotation: -14 }, 1.35);
+      addContinuousWave(master, "#scene-6 .float-icon--fg1", T.scene6.start + 1.0, T.scene6.end, { y: -32, x: -12, rotation: -8 }, { y: 24, x: 14, rotation: 8 }, 1.5);
+      addContinuousWave(master, "#scene-6 .float-icon--fg2", T.scene6.start + 1.1, T.scene6.end, { y: 26, x: 10, rotation: 8 }, { y: -28, x: -14, rotation: -8 }, 1.4);
+
+      // TRANSISI 6 -> 7 (hard_cut)
+      master.set("#scene-6", { autoAlpha: 0 }, T.scene7.start);
+      master.set("#scene-7", { autoAlpha: 1 }, T.scene7.start);
+
+      // === SCENE 7 (28.182 - 32.69s): End Card dengan ring berputar kontinu ===
+      master.fromTo("#s7-cam", { scale: 0.98 }, { scale: 1.03, duration: T.scene7.end - T.scene7.start, ease: "sine.out" }, T.scene7.start);
+      master.to("#s7-avatar", { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, T.scene7.start + 0.04);
+      master.fromTo("#s7-ring", { rotation: 0 }, { rotation: 240, duration: T.scene7.end - T.scene7.start, ease: "none" }, T.scene7.start);
+      addContinuousWave(master, "#s7-avatar", T.scene7.start + 0.5, T.scene7.end, { scale: 1.0, y: 0 }, { scale: 1.04, y: -10 }, 1.5);
+      master.to(s7Chars, { opacity: 1, scale: 1, y: 0, duration: CONFIG.CHAR_SETTLE_DUR, stagger: CONFIG.TYPE_INTERVAL, ease: "power2.out" }, 28.38);
+
+      master.to({}, { duration: 0.01 }, T.scene7.end);
+      return master;
+    }
+
+    let masterTl = null;
+    window.addEventListener("DOMContentLoaded", () => {
+      verifySceneContrasts();
+      masterTl = buildTimeline();
+      window.__READY = true;
+      window.__DURATION = CONFIG.TIMING.scene7.end;
+      window.seekTo = (t) => {
+        masterTl.seek(t, false);
+      };
+    });
+  </script>
+</body>
+</html>
